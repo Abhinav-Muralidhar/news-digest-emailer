@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en" class="light"> <!-- Default to light theme -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Daily News Digest</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Optional: Add a classic newspaper font for headlines -->
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* Configure Tailwind for dark mode based on class */
+        :root {
+            --tw-bg-body: #f3f4f6; /* Light background */
+            --tw-text-body: #374151; /* Dark text */
+            --tw-bg-card: #ffffff; /* Light card background */
+            --tw-text-card-heading: #1f2937; /* Dark heading */
+            --tw-text-card-snippet: #4b5563; /* Medium text */
+            --tw-border-card: #e5e7eb; /* Light border */
+
+            /* Header Gradient Colors - Light Mode */
+            --header-gradient-light: linear-gradient(to right, #bfdbfe, #93c5fd);
+            --header-text-color-light: #1f2937;
+            --header-text-secondary-light: #4b5563;
+            --header-text-accent-light: #1e40af;
+        }
+
+        .dark {
+            --tw-bg-body: #1a202c; /* Dark background */
+            --tw-text-body: #e2e8f0; /* Light text */
+            --tw-bg-card: #2d3748; /* Dark card background */
+            --tw-text-card-heading: #f7fafc; /* Lighter heading */
+            --tw-text-card-snippet: #cbd5e0; /* Lighter text */
+            --tw-border-card: #4a5568; /* Darker border */
+
+            /* Header Gradient Colors - Dark Mode */
+            --header-gradient-dark: linear-gradient(to right, #1e3a8a, #172554);
+            --header-text-color-dark: #f7fafc;
+            --header-text-secondary-dark: #cbd5e0;
+            --header-text-accent-dark: #93c5fd;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--tw-bg-body);
+            color: var(--tw-text-body);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        .category-button {
+            transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .category-button.active {
+            background-color: #4f46e5; /* Indigo-600 */
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .dark .category-button {
+            background-color: #4a5568; /* Darker gray for dark mode buttons */
+            color: #cbd5e0;
+        }
+        .dark .category-button:hover {
+            background-color: #616e7f;
+        }
+        .dark .category-button.active {
+            background-color: #667eea; /* Lighter indigo for dark mode active */
+            color: white;
+        }
+
+
+        /* Newspaper-like layout for news articles */
+        .newspaper-columns {
+            column-count: 1; /* Default for small screens */
+            column-gap: 2rem; /* Gap between columns */
+            padding: 1rem;
+            background-color: var(--tw-bg-card);
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        @media (min-width: 640px) { /* sm breakpoint */
+            .newspaper-columns {
+                column-count: 2;
+            }
+        }
+
+        @media (min-width: 1024px) { /* lg breakpoint */
+            .newspaper-columns {
+                column-count: 3;
+            }
+        }
+
+        .news-item {
+            break-inside: avoid-column; /* Prevent breaking articles across columns */
+            margin-bottom: 1.5rem; /* Space between articles */
+            padding-bottom: 1.5rem;
+            border-bottom: 1px dashed var(--tw-border-card); /* Subtle separator */
+            transition: border-color 0.3s ease;
+        }
+        .news-item:last-child {
+            border-bottom: none; /* No border for the last item */
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .news-item h4 {
+            font-family: 'Merriweather', serif; /* Classic font for headlines */
+            font-size: 1.5rem; /* Larger headline */
+            line-height: 1.2;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--tw-text-card-heading);
+            transition: color 0.3s ease;
+        }
+        .news-item h4 a {
+            color: inherit; /* Inherit color from h4 */
+            text-decoration: none; /* No underline by default */
+        }
+        .news-item h4 a:hover {
+            text-decoration: underline; /* Underline on hover */
+            color: #4f46e5; /* Indigo on hover */
+        }
+        .dark .news-item h4 a:hover {
+            color: #667eea; /* Lighter indigo on hover in dark mode */
+        }
+
+        .news-item p.snippet {
+            font-size: 1rem; /* Slightly larger for more prominence */
+            line-height: 1.6; /* Improved readability */
+            color: var(--tw-text-card-snippet);
+            margin-bottom: 0.75rem;
+            transition: color 0.3s ease;
+            /* Removed line-clamp to show more content */
+        }
+
+        /* Styles for the main header (greeting + weather) */
+        #main-header {
+            background-image: linear-gradient(to right, var(--tw-gradient-from-header), var(--tw-gradient-to-header));
+            color: var(--tw-text-header);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: background-image 0.5s ease, color 0.5s ease, box-shadow 0.3s ease;
+        }
+        .dark #main-header {
+             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.2); /* Darker shadow in dark mode */
+        }
+
+        #main-header h1, #main-header h2, #main-header p {
+            color: var(--tw-text-header); /* Default text color for header */
+            transition: color 0.3s ease;
+        }
+        #main-header .greeting-text, #main-header .weather-city {
+            color: var(--tw-text-header); /* Ensure headings inherit main header text color */
+        }
+        #main-header .current-date-text, #main-header .weather-temp, #main-header .weather-conditions {
+            color: var(--tw-text-header-secondary); /* Secondary text color */
+        }
+        #main-header .temp-value, #main-header .weather-summary {
+            color: var(--tw-text-header-accent); /* Accent color for values/summary */
+        }
+
+        /* Weather section specific styles (now more integrated with header) */
+        #main-header .weather-section {
+            /* These styles are removed to make it blend with the main header background */
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="container min-h-screen flex flex-col">
+        <!-- Header Section - Aesthetic Widget Style -->
+        <header id="main-header" 
+                class="p-6 sm:p-8 rounded-2xl mt-4 flex flex-col sm:flex-row justify-between items-center gap-6 relative"
+                data-main-condition="{{ weather_data.main_condition | lower }}">
+            <div class="text-center sm:text-left flex-grow">
+                <h1 class="text-4xl sm:text-5xl font-extrabold greeting-text mb-2 leading-tight">{{ greeting }}</h1>
+                <p class="text-lg sm:text-xl current-date-text">{{ current_date }}</p>
+            </div>
+            <div class="p-5 rounded-xl text-center sm:text-right flex-shrink-0 weather-section">
+                <h2 class="text-xl font-semibold mb-2 weather-city"><span id="weather-emoji"></span> {{ weather_data.city }}</h2>
+                <p class="text-lg mb-1 weather-temp">
+                    Temperature: <span class="font-bold temp-value">{{ weather_data.temperature }}°C</span>
+                </p>
+                <p class="text-lg mb-1 weather-conditions">Conditions: <span class="font-medium conditions-value">{{ weather_data.conditions }}</span></p>
+                <p class="italic mt-3 text-base weather-summary">{{ weather_data.summary }}</p>
+            </div>
+        </header>
+
+        <!-- Message Box -->
+        <div id="message-box" class="mt-4 p-3 rounded-lg text-center hidden" role="alert"></div>
+
+        <!-- Category Filter Tags -->
+        <section class="mt-8 px-4">
+            <div class="flex justify-between items-center mb-4"> <!-- New flex container for H2 and Toggle -->
+                <h2 class="text-2xl font-semibold text-gray-800 dark:text-gray-100">Explore News by Category</h2>
+                <!-- Theme Toggle Button - moved here -->
+                <button id="theme-toggle" class="p-3 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 shadow-md hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors duration-200">
+                    <svg id="sun-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h1M3 12H2m15.325-4.675l-.707-.707M6.364 17.636l-.707-.707M17.636 6.364l-.707-.707M6.364 6.364l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <svg id="moon-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+            </div>
+            <div id="category-tags" class="flex flex-wrap gap-3 mb-6">
+                <button class="category-button bg-gray-200 text-gray-700 px-5 py-2 rounded-full font-medium hover:bg-gray-300 transition-colors active" data-category="All">All News</button>
+                {% for category in available_categories %}
+                <button class="category-button bg-gray-200 text-gray-700 px-5 py-2 rounded-full font-medium hover:bg-gray-300 transition-colors" data-category="{{ category }}">{{ category }}</button>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- News Display Section - Newspaper Layout -->
+        <main id="news-display-area" class="flex-grow mt-4">
+            <section id="news-category-All" class="mb-8">
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-3">All News</h3>
+                <div class="newspaper-columns">
+                    <!-- News items will be injected here by JavaScript -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Subscription & Preference Management Section -->
+        <section class="mt-12 mb-8 p-6 bg-white dark:bg-gray-800 rounded-lg shadow-md transition-colors duration-300">
+            <h2 class="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-4 text-center">Get Your Daily News Digest!</h2>
+            <p class="text-gray-600 dark:text-gray-300 text-center mb-6">Enter your email and select your preferred categories to receive a personalized daily news summary.</p>
+            
+            <form id="subscribe-form" class="max-w-xl mx-auto">
+                <div class="mb-4">
+                    <label for="email" class="block text-gray-700 dark:text-gray-200 text-sm font-bold mb-2">Email Address:</label>
+                    <input type="email" id="email" name="email" placeholder="you@example.com" required
+                           class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 dark:bg-gray-700 dark:text-gray-100 leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors duration-300">
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-gray-700 dark:text-gray-200 text-sm font-bold mb-3">Select Categories:</label>
+                    <div id="category-checkboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <!-- Checkboxes will be dynamically generated by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-center">
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg focus:outline-none focus:shadow-outline transition-colors duration-200">
+                        Subscribe / Update Preferences
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <footer class="text-center text-gray-500 dark:text-gray-400 text-sm py-6 mt-auto transition-colors duration-300">
+            &copy; {{ current_date.split(',')[1].strip() }} Your News Digest. All rights reserved.
+            <p class="mt-2">
+                <a href="#" id="unsubscribe-link-footer" class="text-indigo-600 hover:underline dark:text-indigo-400">Unsubscribe</a>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        const availableCategories = {{ available_categories | tojson }};
+        const messageBox = document.getElementById('message-box');
+        const newsDisplayArea = document.getElementById('news-display-area');
+        const categoryTagsContainer = document.getElementById('category-tags');
+        const subscribeForm = document.getElementById('subscribe-form');
+        const categoryCheckboxesContainer = document.getElementById('category-checkboxes');
+        const unsubscribeLinkFooter = document.getElementById('unsubscribe-link-footer');
+        const emailInput = document.getElementById('email');
+        const mainHeader = document.getElementById('main-header'); // Get the main header element
+        const themeToggle = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('sun-icon');
+        const moonIcon = document.getElementById('moon-icon');
+        const weatherEmojiSpan = document.getElementById('weather-emoji');
+
+        // Function to display messages to the user
+        function showMessage(message, type = 'info') {
+            messageBox.textContent = message;
+            messageBox.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800', 'bg-blue-100', 'text-blue-800');
+            // Ensure dark mode classes are correctly applied/removed for message box
+            messageBox.classList.remove('dark:bg-green-800', 'dark:text-green-100', 'dark:bg-red-800', 'dark:text-red-100', 'dark:bg-blue-800', 'dark:text-blue-100');
+
+            if (type === 'success') {
+                messageBox.classList.add('bg-green-100', 'text-green-800', 'dark:bg-green-800', 'dark:text-green-100');
+            } else if (type === 'error') {
+                messageBox.classList.add('bg-red-100', 'text-red-800', 'dark:bg-red-800', 'dark:text-red-100');
+            } else { // info
+                messageBox.classList.add('bg-blue-100', 'text-blue-800', 'dark:bg-blue-800', 'dark:text-blue-100');
+            }
+            messageBox.classList.remove('hidden');
+            // Hide message after 5 seconds
+            setTimeout(() => {
+                messageBox.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Function to render news articles into a specified container with newspaper layout
+        function renderNews(articles, containerElement) {
+            containerElement.innerHTML = ''; // Clear existing news
+            if (articles.length === 0) {
+                containerElement.innerHTML = '<p class="text-gray-500 dark:text-gray-400 text-center col-span-full">No news found for this category.</p>';
+                return;
+            }
+
+            articles.forEach(article => {
+                const newsItem = `
+                    <div class="news-item">
+                        <h4><a href="${article.url}" target="_blank" rel="noopener noreferrer">${article.title}</a></h4>
+                        <p class="snippet">${article.snippet || 'No summary available.'}</p>
+                        <!-- Removed Source line as per request -->
+                    </div>
+                `;
+                containerElement.insertAdjacentHTML('beforeend', newsItem);
+            });
+        }
+
+        // Function to load news for a given category
+        async function loadNews(category) {
+            const newsContainer = document.querySelector(`#news-category-All .newspaper-columns`); 
+            newsContainer.innerHTML = '<p class="text-gray-500 dark:text-gray-400 text-center col-span-full">Loading news...</p>';
+            try {
+                const response = await fetch(`/api/news?category=${encodeURIComponent(category)}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const articles = await response.json();
+                renderNews(articles, newsContainer);
+            } catch (error) {
+                console.error("Failed to fetch news:", error);
+                newsContainer.innerHTML = '<p class="text-red-500 dark:text-red-400 text-center col-span-full">Failed to load news. Please try again later.</p>';
+                showMessage('Failed to load news. Please check your connection.', 'error');
+            }
+        }
+
+        // Handle category button clicks
+        categoryTagsContainer.addEventListener('click', (event) => {
+            const target = event.target;
+            if (target.classList.contains('category-button')) {
+                // Remove active class from all buttons
+                document.querySelectorAll('.category-button').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                // Add active class to the clicked button
+                target.classList.add('active');
+                const category = target.dataset.category;
+                loadNews(category);
+            }
+        });
+
+        // Populate category checkboxes for the subscription form
+        function populateCategoryCheckboxes() {
+            availableCategories.forEach(category => {
+                const checkboxHtml = `
+                    <label class="inline-flex items-center cursor-pointer bg-gray-100 dark:bg-gray-700 p-3 rounded-lg shadow-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors duration-300">
+                        <input type="checkbox" name="categories" value="${category}" class="form-checkbox h-5 w-5 text-indigo-600 dark:text-indigo-400 rounded focus:ring-indigo-500">
+                        <span class="ml-2 text-gray-700 dark:text-gray-200 text-sm font-medium">${category}</span>
+                    </label>
+                `;
+                categoryCheckboxesContainer.insertAdjacentHTML('beforeend', checkboxHtml);
+            });
+        }
+
+        // Handle subscription form submission
+        subscribeForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const email = emailInput.value.trim();
+            const selectedCategories = Array.from(document.querySelectorAll('input[name="categories"]:checked')).map(cb => cb.value);
+
+            if (!email) {
+                showMessage('Please enter your email address.', 'error');
+                return;
+            }
+
+            // Determine if it's an unsubscribe action
+            const isUnsubscribe = selectedCategories.length === 0;
+
+            try {
+                const response = await fetch('/subscribe', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email: email, categories: selectedCategories })
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    showMessage(result.message, 'success');
+                    // Optionally clear form or update UI
+                    if (isUnsubscribe) {
+                        // Uncheck all boxes if unsubscribed
+                        document.querySelectorAll('input[name="categories"]').forEach(cb => cb.checked = false);
+                    }
+                } else {
+                    showMessage(result.message || 'An error occurred during subscription.', 'error');
+                }
+            } catch (error) {
+                console.error('Subscription failed:', error);
+                showMessage('Network error. Please try again.', 'error');
+            }
+        });
+
+        // Handle unsubscribe link in footer
+        unsubscribeLinkFooter.addEventListener('click', async (event) => {
+            event.preventDefault();
+            const email = emailInput.value.trim();
+            if (!email) {
+                showMessage('Please enter your email in the form above to unsubscribe.', 'info');
+                emailInput.focus();
+                return;
+            }
+
+            // Confirm with the user before unsubscribing
+            const confirmUnsubscribe = window.confirm(`Are you sure you want to unsubscribe ${email} from daily digests?`);
+            if (!confirmUnsubscribe) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/subscribe', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email: email, categories: [] }) // Empty categories to signal unsubscribe
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    showMessage(result.message, 'success');
+                    // Clear email and uncheck all categories
+                    emailInput.value = '';
+                    document.querySelectorAll('input[name="categories"]').forEach(cb => cb.checked = false);
+                } else {
+                    showMessage(result.message || 'An error occurred during unsubscription.', 'error');
+                }
+            } catch (error) {
+                console.error('Unsubscribe failed:', error);
+                showMessage('Network error. Please try again.', 'error');
+            }
+        });
+
+        // Function to apply theme based on weather conditions and global theme
+        function applyWeatherTheme() {
+            const mainCondition = mainHeader.dataset.mainCondition; // Get the main condition from data attribute
+            const weatherSection = mainHeader.querySelector('.weather-section');
+            const isDarkMode = document.documentElement.classList.contains('dark');
+
+            // Define base colors for light and dark mode gradients
+            const gradientColors = {
+                light: { from: 'blue-200', to: 'blue-300' },
+                dark: { from: 'blue-800', to: 'blue-900' }
+            };
+
+            // Define text colors that work well on the gradients
+            const textColors = {
+                light: { header: 'text-gray-900', secondary: 'text-gray-600', accent: 'text-indigo-800' },
+                dark: { header: 'text-white', secondary: 'text-gray-300', accent: 'text-blue-300' }
+            };
+
+            const currentGradient = isDarkMode ? 'var(--header-gradient-dark)' : 'var(--header-gradient-light)';
+            const currentText = isDarkMode ? textColors.dark : textColors.light;
+
+            // Apply gradient to main header
+            mainHeader.style.backgroundImage = currentGradient;
+            
+            // Apply text colors to elements within the header
+            mainHeader.querySelectorAll('.greeting-text, .weather-city').forEach(el => {
+                el.style.color = currentText.header;
+            });
+            mainHeader.querySelectorAll('.current-date-text, .weather-temp, .weather-conditions').forEach(el => {
+                el.style.color = currentText.secondary;
+            });
+            mainHeader.querySelectorAll('.temp-value, .weather-summary').forEach(el => {
+                el.style.color = currentText.accent;
+            });
+
+            // Set weather emoji
+            const weatherEmojiMap = {
+                'clear': '☀️',
+                'clouds': '☁️',
+                'rain': '🌧️',
+                'drizzle': '🌦️',
+                'thunderstorm': '⛈️',
+                'snow': '❄️',
+                'mist': '🌫️',
+                'smoke': '🌫️',
+                'haze': '🌫️',
+                'fog': '🌫️',
+                'sand': '🏜️',
+                'dust': '🏜️',
+                'ash': '🌪️',
+                'squall': '🌪️',
+                'tornado': '🌪️',
+                'default': '📍' // Fallback emoji
+            };
+            weatherEmojiSpan.textContent = weatherEmojiMap[mainCondition] || weatherEmojiMap['default'];
+        }
+
+        // Theme toggle logic
+        function toggleTheme() {
+            const isDarkMode = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+            updateThemeToggleIcon(isDarkMode);
+            applyWeatherTheme(); // Re-apply weather theme to ensure consistency with new global theme
+        }
+
+        function updateThemeToggleIcon(isDarkMode) {
+            if (isDarkMode) {
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            } else {
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            }
+        }
+
+        // Initialize theme on page load
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                updateThemeToggleIcon(true);
+            } else {
+                document.documentElement.classList.remove('dark');
+                updateThemeToggleIcon(false);
+            }
+        }
+
+        // Event Listeners
+        themeToggle.addEventListener('click', toggleTheme);
+
+        // Initial load
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeTheme(); // Initialize theme first
+            loadNews('All'); // Load 'All' news initially
+            populateCategoryCheckboxes(); // Generate checkboxes for the form
+            applyWeatherTheme(); // Apply weather-based theme to the header
+        });
+    </script>
+</body>
+</html>

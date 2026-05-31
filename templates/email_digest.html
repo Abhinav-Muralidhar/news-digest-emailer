@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Daily News Digest</title>
+    <style type="text/css">
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+            width: 100% !important;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        h1, h2, h3 {
+            color: #333333;
+        }
+        p {
+            color: #555555;
+            line-height: 1.6;
+        }
+        .greeting {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+        .date {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 20px;
+        }
+        .section-box {
+            margin-bottom: 25px;
+            padding: 15px;
+            border-radius: 6px;
+        }
+        .weather-section {
+            background-color: #e0f2f7; /* Light blue */
+            border: 1px solid #b3e5fc;
+        }
+        .quote-section {
+            background-color: #fffde7; /* Light yellow */
+            border: 1px solid #ffe082;
+            font-style: italic;
+            text-align: center;
+        }
+        .news-summary-section {
+            background-color: #e8f5e9; /* Light green */
+            border: 1px solid #c8e6c9;
+        }
+        .news-links-section {
+            background-color: #f7f7f7;
+            border: 1px solid #eee;
+            margin-top: 20px;
+        }
+        .article-link {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 15px;
+            color: #007bff;
+            text-decoration: none;
+            line-height: 1.4;
+        }
+        .article-link:hover {
+            text-decoration: underline;
+        }
+        .article-link strong {
+            color: #333;
+        }
+        .weather-icon {
+            vertical-align: middle;
+            margin-right: 5px;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eeeeee;
+            text-align: center;
+            font-size: 12px;
+            color: #999999;
+        }
+        .footer a {
+            color: #007bff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <p class="greeting">Hello{% if user_email %}, {{ user_email }}{% endif %}!</p>
+        <p class="date">{{ current_date }}</p>
+
+        {% if motivational_quote %}
+        <div class="section-box quote-section">
+            <p>"{{ motivational_quote }}"</p>
+        </div>
+        {% endif %}
+
+        {% if weather_data %}
+        <div class="section-box weather-section">
+            <h3>Weather in {{ weather_data.city }}</h3> {# This will now correctly show "Bengaluru" #}
+            <p style="font-size: 16px;">
+                {% if weather_data.icon %}
+                    <img src="http://openweathermap.org/img/wn/{{ weather_data.icon }}@2x.png" alt="Weather icon" width="30" height="30" class="weather-icon">
+                {% endif %}
+                {{ weather_data.conditions }}, <strong>{{ "%.1f"|format(weather_data.temperature) }}°C</strong> (Feels like {{ "%.1f"|format(weather_data.feels_like) }}°C) {# This will now show the conditions #}
+            </p>
+            <p>{{ weather_suggestion }}</p>
+        </div>
+        {% endif %}
+
+        {% if formatted_news_summary_html %} {# Changed variable name here #}
+        <div class="section-box news-summary-section">
+            <h3>Top News Today</h3>
+            {# The HTML generated from Markdown is injected directly here #}
+            {{ formatted_news_summary_html | safe }} 
+        </div>
+        {% endif %}
+
+        {% if articles %}
+        <div class="section-box news-links-section">
+            <h3>Read More:</h3>
+            {% for article in articles %}
+                <a href="{{ article.url }}" target="_blank" class="article-link">
+                    <strong>{{ article.title }}</strong> 
+                </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="footer">
+            <p>You received this email because you are subscribed to our daily news digest.</p>
+            <p>
+                <a href="{{ unsubscribe_link }}" target="_blank">Unsubscribe</a>
+                {# Add a link to manage preferences here if you create a "web preview" page for the digest #}
+                {# | <a href="{{ url_for('manage_preferences', email=user_email, _external=True) }}" target="_blank">Manage Preferences</a> #}
+            </p>
+            <p>&copy; Your News Digest. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

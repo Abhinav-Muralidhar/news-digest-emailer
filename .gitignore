@@ -1,0 +1,44 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Environment variables (CONTAINS SECRETS)
+.env
+
+# Database
+*.db
+*.sqlite3
+
+# Redis
+*.rdb
+
+# Celery
+celerybeat-schedule*
+celerybeat.pid
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+
+# Local analysis notes
+ANALYSIS.md

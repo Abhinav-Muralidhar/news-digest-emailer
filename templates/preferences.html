@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Preferences</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .flash-message {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .flash-message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border-color: #c3e6cb;
+        }
+        .flash-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+        }
+        .flash-message.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border-color: #bee5eb;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .category-item {
+            display: flex;
+            align-items: center;
+            background-color: #e9e9e9;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .category-item input[type="checkbox"] {
+            margin-right: 10px;
+        }
+        .category-item:hover {
+            background-color: #dcdcdc;
+        }
+        .category-item.selected {
+            background-color: #d4edda;
+            border: 1px solid #155724;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .action-links {
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        .action-links a {
+            color: #007bff;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        .action-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Manage Your News Preferences</h1>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <p>Logged in as: <strong>{{ user.email }}</strong></p>
+
+        <form action="/manage_preferences" method="post">
+            <div class="form-group">
+                <h3>Select Categories of Interest:</h3>
+                <div class="category-grid">
+                    {% for category in available_categories %}
+                        <label class="category-item {% if category in current_preferences %}selected{% endif %}">
+                            <input type="checkbox" name="categories" value="{{ category }}"
+                                {% if category in current_preferences %}checked{% endif %}>
+                            {{ category }}
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+            <button type="submit">Update Preferences</button>
+        </form>
+
+        <div class="action-links">
+            <a href="{{ url_for('saved_articles_page') }}">View Saved Articles</a> |
+            <a href="{{ url_for('process_unsubscribe', email=user.email) }}" onclick="return confirm('Are you sure you want to unsubscribe?')">Unsubscribe</a> |
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('.category-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const checkbox = this.querySelector('input[type="checkbox"]');
+                checkbox.checked = !checkbox.checked;
+                this.classList.toggle('selected', checkbox.checked);
+            });
+        });
+    </script>
+</body>
+</html>
